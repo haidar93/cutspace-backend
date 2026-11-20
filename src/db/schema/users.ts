@@ -7,6 +7,6 @@ export const users = mysqlTable("users", {
     password: varchar("password", { length: 255 }).notNull(),
     role: mysqlEnum("role", ["admin", "barber", "customer"]).notNull().default("customer"),
     phone: varchar("phone", { length: 20 }),
-    createAt: timestamp("created_at").defaultNow().notNull(),
-    updateAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
 });
