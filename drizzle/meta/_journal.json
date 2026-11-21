@@ -8,6 +8,13 @@
       "when": 1794880011699,
       "tag": "0000_wonderful_wong",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1795195058051,
+      "tag": "0001_condemned_moon_knight",
+      "breakpoints": true
     }
   ]
 }
