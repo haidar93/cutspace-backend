@@ -15,6 +15,13 @@
       "when": 1795195058051,
       "tag": "0001_condemned_moon_knight",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1795368196057,
+      "tag": "0002_nebulous_james_howlett",
+      "breakpoints": true
     }
   ]
 }
