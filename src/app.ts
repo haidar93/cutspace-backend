@@ -3,6 +3,7 @@ import authRoutes from "./routes/auth.route";
 import serviceRoutes from "./routes/service.route";
 import barberRoutes from "./routes/barber.route"
 import userRoutes from "./routes/user.route";
+import bookingRoutes from "./routes/booking.route"
 
 const app = express();
 
@@ -16,5 +17,6 @@ app.use("/api/auth", authRoutes);
 app.use("/api/services", serviceRoutes);
 app.use("/api/barbers", barberRoutes);
 app.use("/api/users", userRoutes);
+app.use("/api/bookings", bookingRoutes);
 
 export default app;
