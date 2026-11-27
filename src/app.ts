@@ -1,4 +1,5 @@
 import express, { Request, Response } from "express";
+import cors from "cors"; 
 import authRoutes from "./routes/auth.route";
 import serviceRoutes from "./routes/service.route";
 import barberRoutes from "./routes/barber.route"
@@ -7,6 +8,8 @@ import bookingRoutes from "./routes/booking.route";
 import paymentRoutes from "./routes/payment.route";
 
 const app = express();
+
+app.use(cors());
 
 app.use(express.json());
 
