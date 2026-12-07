@@ -45,6 +45,7 @@ export const getAllBarbers = async (req: Request, res: Response) => {
   try {
     const barbersData = await db.select({
       id: barbers.id,
+      userId: barbers.userId, 
       bio: barbers.bio,
       photoUrl: barbers.photoUrl,
       name: users.name,
