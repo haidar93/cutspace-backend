@@ -2,10 +2,12 @@ import { Request, Response } from "express";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { eq } from "drizzle-orm";
+import { Readable } from "stream"; // <-- Diperbaiki (bukan stream/web)
 import { db } from "../config/db";
 import { users } from "../db/schema";
 import { registerSchema } from "../validations/auth.validation";
 import { loginSchema } from "../validations/auth.validation";
+import cloudinary from "../config/cloudinary";
 
 export const register = async (req: Request, res: Response) => {
   try {
@@ -53,7 +55,7 @@ export const login = async (req: Request, res: Response) => {
     }
 
     const token = jwt.sign(
-      { id: user [0].id, role: user [0].role },
+      { id: user[0].id, role: user[0].role },
       process.env.JWT_SECRET as string,
       { expiresIn: process.env.JWT_EXPIRES_IN as any }
     );
@@ -66,6 +68,7 @@ export const login = async (req: Request, res: Response) => {
         name: user[0].name,
         email: user[0].email,
         role: user[0].role,
+        avatarUrl: user[0].avatarUrl,
       },
     });
   } catch (error: any) {
@@ -86,6 +89,7 @@ export const getMe = async (req: Request, res: Response) => {
       email: users.email,
       role: users.role,
       phone: users.phone,
+      avatarUrl: users.avatarUrl, 
       createdAt: users.createdAt,
     }).from(users).where(eq(users.id, userId!));
 
@@ -96,5 +100,49 @@ export const getMe = async (req: Request, res: Response) => {
     res.status(200).json({ message: "Berhasil mengambil data profil", data: user[0] });
   } catch (error: any) {
     res.status(500).json({ message: "Terjadi kesalahan pada server", error: error.message });
+  }
+};
+
+export const updateProfile = async (req: Request, res: Response) => {
+  try {
+    const userId = req.user?.id;
+    const { name, phone } = req.body;
+    await db.update(users).set({ name, phone }).where(eq(users.id, userId!));
+    res.status(200).json({ message: "Profil berhasil diperbarui" });
+  } catch (error: any) {
+    res.status(500).json({ message: "Terjadi kesalahan pada server" });
+  }
+};
+
+export const uploadAvatar = async (req: Request, res: Response) => {
+  try {
+    const userId = req.user?.id;
+    if (!req.file) {
+      return res.status(400).json({ message: "File gambar tidak ditemukan" });
+    }
+
+    // Upload ke Cloudinary menggunakan stream
+    const uploadPromise = new Promise((resolve, reject) => {
+      const stream = cloudinary.uploader.upload_stream(
+        { folder: "cutspace_avatars" },
+        (error, result) => {
+          if (error) reject(error);
+          else resolve(result);
+        }
+      );
+      Readable.from(req.file!.buffer).pipe(stream);
+    });
+
+    const result: any = await uploadPromise;
+
+    // Simpan URL foto ke database
+    await db.update(users).set({ avatarUrl: result.secure_url }).where(eq(users.id, userId!));
+
+    res.status(200).json({ 
+      message: "Foto profil berhasil diupdate", 
+      avatarUrl: result.secure_url 
+    });
+  } catch (error: any) {
+    res.status(500).json({ message: "Gagal upload foto", error: error.message });
   }
 };

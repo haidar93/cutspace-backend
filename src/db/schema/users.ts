@@ -9,4 +9,5 @@ export const users = mysqlTable("users", {
     phone: varchar("phone", { length: 20 }),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
+    avatarUrl: varchar("avatar_url", { length: 255 }),
 });
