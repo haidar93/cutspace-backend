@@ -40,12 +40,15 @@ export const register = async (req: Request, res: Response) => {
   }
 };
 
+// Ganti HANYA fungsi `login` di auth.controller.ts dengan kode ini.
+// Import lain di file tersebut tidak berubah.
+
 export const login = async (req: Request, res: Response) => {
   try {
     const validatedData = loginSchema.parse(req.body);
 
     const user = await db.select().from(users).where(eq(users.email, validatedData.email));
-    if(user.length === 0) {
+    if (user.length === 0) {
       return res.status(401).json({ message: "Email atau password salah" });
     }
 
@@ -54,10 +57,17 @@ export const login = async (req: Request, res: Response) => {
       return res.status(401).json({ message: "Email atau password salah" });
     }
 
+    // Pastikan JWT_SECRET ada (sering hilang saat .env ditulis ulang)
+    const secret = process.env.JWT_SECRET;
+    if (!secret) {
+      console.error("[LOGIN] JWT_SECRET belum diisi di .env");
+      return res.status(500).json({ message: "Konfigurasi server belum lengkap (JWT_SECRET)" });
+    }
+
     const token = jwt.sign(
       { id: user[0].id, role: user[0].role },
-      process.env.JWT_SECRET as string,
-      { expiresIn: process.env.JWT_EXPIRES_IN as any }
+      secret,
+      { expiresIn: (process.env.JWT_EXPIRES_IN || "7d") as any }
     );
 
     res.status(200).json({
@@ -75,7 +85,18 @@ export const login = async (req: Request, res: Response) => {
     if (error.name === "ZodError") {
       return res.status(400).json({ message: "Validasi gagal", errors: error.errors });
     }
-    res.status(500).json({ message: "Terjadi kesalahan pada server", error: error.message });
+
+    // Drizzle membungkus error MySQL asli di `error.cause`
+    const realMessage = error?.cause?.message ?? error?.message;
+
+    console.error("❌ [LOGIN ERROR]", error);
+    if (error?.cause) console.error("   ↳ Penyebab asli:", error.cause);
+
+    res.status(500).json({
+      message: "Terjadi kesalahan pada server",
+      // detail hanya dikirim saat bukan production
+      error: process.env.NODE_ENV === "production" ? undefined : realMessage,
+    });
   }
 };
 
